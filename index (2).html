@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Appointment Web App</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <div class="glow-top"></div>
+  <div class="glow-bottom"></div>
+
+  <div class="app-container">
+
+    <!-- ===== CALENDAR PANEL ===== -->
+    <aside class="calendar-panel">
+      <div class="panel-header">
+        <h1 class="brand">ApptFlow</h1>
+        <p class="brand-sub">Gestión de Citas</p>
+      </div>
+
+      <div class="mini-calendar">
+        <div class="cal-nav">
+          <button id="prevMonth" class="nav-arrow">‹</button>
+          <h2 id="calTitle" class="cal-title"></h2>
+          <button id="nextMonth" class="nav-arrow">›</button>
+        </div>
+        <div class="cal-grid">
+          <div class="day-header">Lu</div>
+          <div class="day-header">Ma</div>
+          <div class="day-header">Mi</div>
+          <div class="day-header">Ju</div>
+          <div class="day-header">Vi</div>
+          <div class="day-header">Sá</div>
+          <div class="day-header">Do</div>
+          <div id="calDays" class="cal-days-container"></div>
+        </div>
+      </div>
+
+      <div class="day-summary">
+        <p class="summary-label">Citas hoy</p>
+        <div id="todayCount" class="summary-count">0</div>
+      </div>
+
+      <button class="btn-add" id="openNewAppt">+ Nueva Cita</button>
+    </aside>
+
+    <!-- ===== APPOINTMENTS PANEL ===== -->
+    <main class="appts-panel">
+      <header class="appts-header">
+        <div>
+          <p class="selected-date-label">Agenda del día</p>
+          <h2 id="selectedDateTitle" class="selected-date-title">Seleccioná una fecha</h2>
+        </div>
+        <div class="header-pills">
+          <button class="pill active" data-view="day">Día</button>
+          <button class="pill" data-view="all">Todas</button>
+        </div>
+      </header>
+
+      <div id="apptsList" class="appts-list">
+        <div class="empty-placeholder">
+          <div class="empty-icon">📅</div>
+          <p>Seleccioná un día en el calendario</p>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ===== MODAL ===== -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3 id="modalTitle">Nueva Cita</h3>
+        <button class="modal-close" id="closeModal">✕</button>
+      </div>
+      <form id="apptForm">
+        <input type="hidden" id="editId"/>
+        <div class="form-group">
+          <label>Paciente / Cliente</label>
+          <input type="text" id="fClient" placeholder="Nombre completo" required/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Fecha</label>
+            <input type="date" id="fDate" required/>
+          </div>
+          <div class="form-group">
+            <label>Hora</label>
+            <input type="time" id="fTime" required/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Duración (min)</label>
+            <select id="fDuration">
+              <option value="30">30 min</option>
+              <option value="45">45 min</option>
+              <option value="60" selected>1 hora</option>
+              <option value="90">1:30 hs</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tipo</label>
+            <select id="fType">
+              <option value="Consulta">Consulta</option>
+              <option value="Seguimiento">Seguimiento</option>
+              <option value="Urgencia">Urgencia</option>
+              <option value="Reunión">Reunión</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Notas (opcional)</label>
+          <textarea id="fNotes" rows="2" placeholder="Observaciones..."></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" id="cancelModal">Cancelar</button>
+          <button type="submit" class="btn-submit">Confirmar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
