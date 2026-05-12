@@ -137,22 +137,24 @@ function renderAppts() {
  
   container.innerHTML = list.map(a => `
     <div class="appt-card" id="appt-${a.id}">
-      <div class="appt-time-block">
-        <div class="appt-time">${a.time}</div>
-        <div class="appt-duration">${a.duration}min</div>
-      </div>
-      <div class="appt-divider"></div>
-      <div class="appt-info">
-        <div class="appt-client">${a.client}</div>
-        <div class="appt-meta">
-          <span class="appt-badge ${badgeClass(a.type)}">${a.type}</span>
-          ${viewMode === 'all' ? `<span style="font-size:0.75rem;color:var(--muted)">${fmt(a.date)}</span>` : ''}
+      <div class="appt-card-body">
+        <div class="appt-time-block">
+          <div class="appt-time">${a.time}</div>
+          <div class="appt-duration">${a.duration}min</div>
         </div>
-        ${a.notes ? `<div class="appt-notes">${a.notes}</div>` : ''}
-      </div>
-      <div class="appt-actions">
-        <button class="appt-btn" onclick="openEdit(${a.id})" title="Editar">✏</button>
-        <button class="appt-btn del" onclick="deleteAppt(${a.id})" title="Eliminar">✕</button>
+        <div class="appt-divider"></div>
+        <div class="appt-info">
+          <div class="appt-client">${a.client}</div>
+          <div class="appt-meta">
+            <span class="appt-badge ${badgeClass(a.type)}">${a.type}</span>
+            ${viewMode === 'all' ? `<span class="appt-date-label">${fmt(a.date)}</span>` : ''}
+          </div>
+          ${a.notes ? `<div class="appt-notes">${a.notes}</div>` : ''}
+        </div>
+        <div class="appt-actions">
+          <button class="appt-btn" onclick="openEdit(${a.id})" title="Editar">✏</button>
+          <button class="appt-btn del" onclick="deleteAppt(${a.id})" title="Eliminar">✕</button>
+        </div>
       </div>
     </div>
   `).join('');
