@@ -1,13 +1,13 @@
 /* ===== APPOINTMENT WEB APP — script.js ===== */
-
+ 
 // ── State ──────────────────────────────────────────────
 let appointments = JSON.parse(localStorage.getItem('appt_data') || '[]');
 let currentYear, currentMonth, selectedDate = null;
 let viewMode = 'day';
 let editingId = null;
-
+ 
 const today = new Date();
-
+ 
 // Seed data
 if (appointments.length === 0) {
   const pad = n => String(n).padStart(2, '0');
@@ -20,44 +20,44 @@ if (appointments.length === 0) {
   ];
   save();
 }
-
+ 
 function save() { localStorage.setItem('appt_data', JSON.stringify(appointments)); }
 function genId() { return Date.now(); }
-
+ 
 // ── Date Helpers ───────────────────────────────────────
 function fmt(date) {
   return new Date(date + 'T00:00').toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 }
-
+ 
 function getApptsForDate(date) {
   return appointments.filter(a => a.date === date).sort((a, b) => a.time.localeCompare(b.time));
 }
-
+ 
 function hasAppts(date) { return appointments.some(a => a.date === date); }
-
+ 
 function dateStr(y, m, d) {
   return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
 }
-
+ 
 // ── Calendar Render ────────────────────────────────────
 function renderCalendar() {
   const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   document.getElementById('calTitle').textContent = `${months[currentMonth]} ${currentYear}`;
-
+ 
   const container = document.getElementById('calDays');
   container.innerHTML = '';
-
+ 
   const firstDay = new Date(currentYear, currentMonth, 1).getDay();
   const offset = firstDay === 0 ? 6 : firstDay - 1; // Mon-first
   const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
   const daysInPrev = new Date(currentYear, currentMonth, 0).getDate();
-
+ 
   // Previous month filler
   for (let i = offset - 1; i >= 0; i--) {
     const el = makeDay(daysInPrev - i, 'empty other-month');
     container.appendChild(el);
   }
-
+ 
   for (let d = 1; d <= daysInMonth; d++) {
     const ds = dateStr(currentYear, currentMonth, d);
     let cls = '';
@@ -68,24 +68,24 @@ function renderCalendar() {
     el.addEventListener('click', () => selectDate(ds));
     container.appendChild(el);
   }
-
+ 
   // Trailing
   const total = offset + daysInMonth;
   const trailing = total % 7 === 0 ? 0 : 7 - (total % 7);
   for (let d = 1; d <= trailing; d++) {
     container.appendChild(makeDay(d, 'empty other-month'));
   }
-
+ 
   updateTodayCount();
 }
-
+ 
 function makeDay(n, cls) {
   const el = document.createElement('div');
   el.className = 'cal-day ' + cls;
   el.textContent = n;
   return el;
 }
-
+ 
 function selectDate(ds) {
   selectedDate = ds;
   renderCalendar();
@@ -95,24 +95,32 @@ function selectDate(ds) {
   viewMode = 'day';
   document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
   document.querySelector('[data-view="day"]').classList.add('active');
+ 
+  // On mobile, collapse the calendar after selecting a date
+  if (window.innerWidth <= 768) {
+    const collapsible = document.getElementById('calendarCollapsible');
+    const toggle = document.getElementById('toggleCalendar');
+    collapsible.classList.add('collapsed');
+    toggle.classList.remove('open');
+  }
 }
-
+ 
 function updateTodayCount() {
   const ds = dateStr(today.getFullYear(), today.getMonth(), today.getDate());
   document.getElementById('todayCount').textContent = getApptsForDate(ds).length;
 }
-
+ 
 // ── Appointments Render ────────────────────────────────
 function renderAppts() {
   const container = document.getElementById('apptsList');
   let list = [];
-
+ 
   if (viewMode === 'all') {
     list = [...appointments].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   } else if (selectedDate) {
     list = getApptsForDate(selectedDate);
   }
-
+ 
   if (list.length === 0) {
     container.innerHTML = `
       <div class="empty-placeholder">
@@ -121,12 +129,12 @@ function renderAppts() {
       </div>`;
     return;
   }
-
+ 
   const badgeClass = type => {
     const m = { 'Consulta': 'badge-consulta', 'Seguimiento': 'badge-seguimiento', 'Urgencia': 'badge-urgencia', 'Reunión': 'badge-reunión' };
     return m[type] || 'badge-consulta';
   };
-
+ 
   container.innerHTML = list.map(a => `
     <div class="appt-card" id="appt-${a.id}">
       <div class="appt-time-block">
@@ -149,7 +157,7 @@ function renderAppts() {
     </div>
   `).join('');
 }
-
+ 
 // ── CRUD ───────────────────────────────────────────────
 function openEdit(id) {
   const a = appointments.find(x => x.id === id);
@@ -164,7 +172,7 @@ function openEdit(id) {
   document.getElementById('fNotes').value = a.notes;
   document.getElementById('modal').classList.add('open');
 }
-
+ 
 function deleteAppt(id) {
   if (!confirm('¿Eliminar esta cita?')) return;
   appointments = appointments.filter(x => x.id !== id);
@@ -172,7 +180,7 @@ function deleteAppt(id) {
   renderAppts();
   renderCalendar();
 }
-
+ 
 // ── Modal ──────────────────────────────────────────────
 function openNewModal() {
   editingId = null;
@@ -181,16 +189,16 @@ function openNewModal() {
   if (selectedDate) document.getElementById('fDate').value = selectedDate;
   document.getElementById('modal').classList.add('open');
 }
-
+ 
 function closeModal() { document.getElementById('modal').classList.remove('open'); }
-
+ 
 document.getElementById('openNewAppt').addEventListener('click', openNewModal);
 document.getElementById('closeModal').addEventListener('click', closeModal);
 document.getElementById('cancelModal').addEventListener('click', closeModal);
 document.getElementById('modal').addEventListener('click', e => {
   if (e.target === document.getElementById('modal')) closeModal();
 });
-
+ 
 document.getElementById('apptForm').addEventListener('submit', e => {
   e.preventDefault();
   const a = {
@@ -201,7 +209,7 @@ document.getElementById('apptForm').addEventListener('submit', e => {
     type: document.getElementById('fType').value,
     notes: document.getElementById('fNotes').value.trim(),
   };
-
+ 
   if (editingId) {
     const idx = appointments.findIndex(x => x.id === editingId);
     appointments[idx] = { ...appointments[idx], ...a };
@@ -209,13 +217,13 @@ document.getElementById('apptForm').addEventListener('submit', e => {
     appointments.push({ id: genId(), ...a });
     if (!selectedDate) selectDate(a.date);
   }
-
+ 
   save();
   closeModal();
   renderCalendar();
   renderAppts();
 });
-
+ 
 // ── View Pill ──────────────────────────────────────────
 document.querySelectorAll('.pill').forEach(p => {
   p.addEventListener('click', () => {
@@ -231,7 +239,7 @@ document.querySelectorAll('.pill').forEach(p => {
     renderAppts();
   });
 });
-
+ 
 // ── Nav ────────────────────────────────────────────────
 document.getElementById('prevMonth').addEventListener('click', () => {
   currentMonth--; if (currentMonth < 0) { currentMonth = 11; currentYear--; }
@@ -241,7 +249,16 @@ document.getElementById('nextMonth').addEventListener('click', () => {
   currentMonth++; if (currentMonth > 11) { currentMonth = 0; currentYear++; }
   renderCalendar();
 });
-
+ 
+// ── Mobile calendar toggle ─────────────────────────────
+document.getElementById('toggleCalendar').addEventListener('click', () => {
+  const collapsible = document.getElementById('calendarCollapsible');
+  const toggle = document.getElementById('toggleCalendar');
+  const isCollapsed = collapsible.classList.contains('collapsed');
+  collapsible.classList.toggle('collapsed', !isCollapsed);
+  toggle.classList.toggle('open', !isCollapsed);
+});
+ 
 // ── Init ───────────────────────────────────────────────
 currentYear = today.getFullYear();
 currentMonth = today.getMonth();
